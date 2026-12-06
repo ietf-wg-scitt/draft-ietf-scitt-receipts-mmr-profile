@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-03T23:58:36.357348+00:00",
+  "timestamp": "2026-12-06T06:03:56.325465+00:00",
   "repo": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
   "labels": [
     {
@@ -3102,6 +3102,32 @@
           "comments": []
         }
       ]
+    },
+    {
+      "number": 89,
+      "id": "PR_kwDOO_kfWc8AAAABUPHH5w",
+      "title": "Add receipt-of-consistency cases and a CI job that checks them",
+      "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/89",
+      "state": "OPEN",
+      "author": "astrogilda",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "After this change, CI checks 21 decoded receipts of consistency, 5 valid and 16 invalid, against \"Verifying the Receipt of consistency\". I proposed them on the list in [Independent adversarial vectors for the MMR receipt profile](https://mailarchive.ietf.org/arch/msg/scitt/IpbFZM2kNAig0JZ-IE3kFF2AOgY/). Each invalid case changes one thing in a valid case and quotes the sentence it tests, and tools/README.md describes them. A new workflow runs `gen_cases.py --check`, then probityai/agent-evidence-vectors pinned to v0.40.0, which compares each verdict with tools/companion/expected-verdicts and scores verifiers that accept or reject everything. On a clean checkout all 21 match, and check_python_blocks.py still passes.\n\nreject-proof-size-relabelled is `confusable_sizes[0]` as a receipt: only step 3 rejects it, and with the protected tree-size-2 also set to 10 it verifies, as \"Declared tree sizes\" says. The encoding rules now cover only the header map and its labels ([#88](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/88)), so accept-tree-size-2-long-encoding expects accept; if values were meant to stay constrained, it flips to reject. vds is still TBD_1, so the cases use -65934 and test only equality.\n",
+      "createdAt": "2026-12-04T19:28:54Z",
+      "updatedAt": "2026-12-04T19:28:54Z",
+      "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "baseRefName": "main",
+      "baseRefOid": "9a59a3d59d6c0d794f4b077a64a6e2f703b8a626",
+      "headRepository": "astrogilda-forks/draft-ietf-scitt-receipts-mmr-profile",
+      "headRefName": "companion-consistency-receipts",
+      "headRefOid": "5d53301cef7958b6d032e05c484e6ce7632440e4",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
     }
   ]
 }
