@@ -54,5 +54,9 @@ differ from a fresh build.
 The workflow runs every case through `verify_receipt.py` and compares each
 answer with `companion/expected-verdicts`. It also runs an always-accept and
 an always-reject control, so a verifier that answers the same for every case
-cannot pass. vds is TBD_1 in the draft; the cases use -65934 in its place, and
-only its equality with the trusted value is tested.
+cannot pass. A reject case passes on the verdict alone (exit 1): the reason a
+verifier prints is not compared with a named condition or with a set of
+conditions, while a run that reaches no verdict (exit 2, which
+`verify_receipt.py` also returns if it crashes) does not pass. vds is TBD_1 in
+the draft; the cases use -65934 in its place, and only its equality with the
+trusted value is tested.

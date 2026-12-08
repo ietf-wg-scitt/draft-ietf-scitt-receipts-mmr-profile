@@ -2,7 +2,8 @@
 """Verify one decoded receipt of consistency, following the draft's steps.
 
 Usage: verify_receipt.py CASE.json
-Exit 0 if the receipt verifies, 1 if it does not, 2 if the case file is unusable.
+Exit 0 if the receipt verifies, 1 if it does not, 2 if no verdict was reached
+(an unusable case file, or an error in this program).
 
 This follows "Verifying the Receipt of consistency" step by step, with the
 draft's own python blocks (loaded by ../check_python_blocks.py) for
@@ -117,7 +118,10 @@ def decode_protected(buf):
         elif lmajor == 3:
             if larg is None or not lminimal or at + larg > len(buf):
                 raise Reject("text label not definite and minimal")
-            label = buf[at:at + larg].decode("utf-8")
+            try:
+                label = buf[at:at + larg].decode("utf-8")
+            except UnicodeDecodeError as e:
+                raise Reject("text label is not valid UTF-8") from e
             at += larg
         else:
             raise Reject("label is neither an int nor a text string")
@@ -199,6 +203,9 @@ def main(argv):
     except Reject as e:
         print(f"invalid: {e}")
         return 1
+    except Exception as e:  # a crash must not read as "invalid" (exit 1)
+        print(f"no verdict: {type(e).__name__}: {e}", file=sys.stderr)
+        return 2
     print("valid")
     return 0
 
