@@ -5,7 +5,7 @@
 SCITT                                                           R. Bryce
 Internet-Draft                                                          
 Intended status: Standards Track                               J. Geater
-Expires: 5 June 2027                                     2 December 2026
+Expires: 17 June 2027                                   14 December 2026
 
 
                          COSE Receipts for MMRs
@@ -37,7 +37,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 5 June 2027.
+   This Internet-Draft will expire on 17 June 2027.
 
 Copyright Notice
 
@@ -198,8 +198,8 @@ Table of Contents
 
    As Section 4.4.1 of [RFC9942] requires, each value in the "COSE
    Verifiable Data Structure Algorithms" registry that refers to this
-   MMR identifies exactly one such H.  This document registers one
-   value:
+   MMR identifies exactly one such H.  This document registers two
+   values:
 
    +============+=======+================+===========+==============+
    | Name       | Value | Hash algorithm | COSE      | Node value   |
@@ -208,8 +208,16 @@ Table of Contents
    | MMR_SHA256 | TBD_1 | SHA-256        | -16       | 32           |
    |            |       | [FIPS180-4]    | [RFC9054] |              |
    +------------+-------+----------------+-----------+--------------+
+   | MMR_SHA384 | TBD_3 | SHA-384        | -43       | 48           |
+   |            |       | [FIPS180-4]    | [RFC9054] |              |
+   +------------+-------+----------------+-----------+--------------+
 
              Table 1: Verifiable Data Structure Algorithms
+
+   The two values differ only in H and the node value size.  A
+   transparency service that needs a security strength above 128 bits,
+   or whose policy does not permit SHA-256 (for instance conformance to
+   CNSA 2.0) uses MMR_SHA384; see Section 12.4.
 
    Other specifications MAY register further values for this MMR.  Such
    a specification MUST name H, by its identifier in the "COSE
@@ -269,7 +277,9 @@ Table of Contents
    Transparent Statement recovers these bytes as that section describes.
    With the same H the two profiles compute the same digest for the same
    registered Signed Statement: for MMR_SHA256, entry-digest equals the
-   CCF_LEDGER_SHA256 data-hash.
+   CCF_LEDGER_SHA256 data-hash.  [I-D.ietf-scitt-receipts-ccf-profile]
+   defines no SHA-384 value so for implementations using MMR_SHA384,
+   entry-digest is SHA-384 of the same bytes.
 
    Other applications of this profile define their entry as a byte
    string, and entry-digest is H of those bytes.
@@ -1221,10 +1231,20 @@ Table of Contents
 12.4.  Hash algorithm
 
    A log uses one hash algorithm for its lifetime, as in Section 9 of
-   [RFC9162].  Consistency verification carries origin peaks above the
+   [RFC9162].  A log does not migrate from one to the other: if a hash
+   algorithm change is needed then the Transparency Service must start a
+   new log.  Consistency verification carries origin peaks above the
    split and the right-peaks without rehashing them, so a verifier that
    does not compare the protected vds value with its trusted one can be
    left holding peaks computed with two hash algorithms.
+
+   The vds value fixes only the hash algorithm of the tree.  The
+   signature algorithm of a receipt is the alg value of its protected
+   header and is chosen independently, so a deployment that has
+   requirements on both, for example a profile that requires SHA-384 or
+   SHA-512 together with a specific signature algorithm, needs to meet
+   them separately.  The security strength of a receipt is no greater
+   than the weaker of the two.
 
 13.  IANA Considerations
 
@@ -1232,7 +1252,7 @@ Table of Contents
 
 13.1.1.  COSE Verifiable Data Structure Algorithms
 
-   IANA is requested to add the following value to the "COSE Verifiable
+   IANA is requested to add the following values to the "COSE Verifiable
    Data Structure Algorithms" registry established by [RFC9942].  Values
    for other hash algorithms may be registered by other specifications,
    as described in Section 3.
@@ -1244,6 +1264,9 @@ Table of Contents
    | MMR_SHA256 | TBD_1 | SHA-256 Merkle | IETF       | RFCthis   |
    |            |       | Mountain Range |            |           |
    +------------+-------+----------------+------------+-----------+
+   | MMR_SHA384 | TBD_3 | SHA-384 Merkle | IETF       | RFCthis   |
+   |            |       | Mountain Range |            |           |
+   +------------+-------+----------------+------------+-----------+
 
        Table 2: Additions to the COSE Verifiable Data Structure
                          Algorithms registry
@@ -1253,8 +1276,8 @@ Table of Contents
    Section 8.2.1 of [RFC9942] requires each entry in the "COSE
    Verifiable Data Structure Algorithms" registry to have corresponding
    entries in the "COSE Verifiable Data Structure Proofs" registry.
-   IANA is requested to add the following entries for MMR_SHA256 to that
-   registry:
+   IANA is requested to add the following entries for MMR_SHA256 and
+   MMR_SHA384 to that registry:
 
    +==========+===========+=====+=====+===========+==========+=========+
    |Verifiable|Name       |Label|CBOR |Description|Change    |Reference|
@@ -1268,6 +1291,16 @@ Table of Contents
    |          |           |     |     |peak       |          |         |
    +----------+-----------+-----+-----+-----------+----------+---------+
    |TBD_1     |consistency|-2   |array|Proof of   |IETF      |Section 7|
+   |          |proofs     |     |(of  |append-only|          |of       |
+   |          |           |     |bstr)|property   |          |RFCthis  |
+   +----------+-----------+-----+-----+-----------+----------+---------+
+   |TBD_3     |inclusion  |-1   |array|Proof of   |IETF      |Section 5|
+   |          |proofs     |     |(of  |inclusion  |          |of       |
+   |          |           |     |bstr)|under an   |          |RFCthis  |
+   |          |           |     |     |accumulator|          |         |
+   |          |           |     |     |peak       |          |         |
+   +----------+-----------+-----+-----+-----------+----------+---------+
+   |TBD_3     |consistency|-2   |array|Proof of   |IETF      |Section 7|
    |          |proofs     |     |(of  |append-only|          |of       |
    |          |           |     |bstr)|property   |          |RFCthis  |
    +----------+-----------+-----+-----+-----------+----------+---------+
@@ -1424,6 +1457,46 @@ Appendix A.  Leaf value examples
    leaf value at i = 7:
      ce6e7a53b94b5a566fc8c006a352b8a3
      afa69b97d56fd25f4486bd99de18714b
+
+   The same inputs with MMR_SHA384, substituting SHA-384 for SHA-256 in
+   leaf_value (Section 4.3):
+
+   entry-digest, SHA-384 of the 9 ASCII bytes "content-1":
+     f35672bb8f74d595f4c101b9b38a7c9f
+     8454dce70a3049b5926854a0581a4c30
+     88a88658c95432edd194037965b8756a
+
+   ts-leaf-data: empty
+   H(ts-leaf-data):
+     38b060a751ac96384cd9327eb1b1e36a
+     21fdb71114be07434c0cc7bf63f6e1da
+     274edebfe76f65fbd51ad2f14898b95b
+
+   leaf value at i = 0:
+     427b27006450efc64eb47ee7061021ac
+     2f105f8f868b620e80c5fa9523c4957b
+     f657d6c2d9a65e7697acd84e4e68fd7a
+
+   leaf value at i = 7:
+     b0678de2162da48297ba56ec793b79a2
+     19eecaba0e4230446736ee52b6706bae
+     d9153c7caf590393b50017b51f182b74
+
+   ts-leaf-data: 010102030405060708
+   H(ts-leaf-data):
+     4ba12e7e35accd2891969b6c991f72a8
+     8b61d8ee20b4a818b8c30f0f03c60873
+     1c66fa789ed3f4cfd5b817c5bc5d9e19
+
+   leaf value at i = 0:
+     600132b276993c73f688bf6638bcb652
+     29dfd36664b18842c818ee3ec16805e1
+     fbb98c3f1d26fa64f91ab4b1a4383804
+
+   leaf value at i = 7:
+     433e3adae2822c425a209fa4dc5e0efd
+     f235abe5735638d9694a5a88bccbd7fa
+     4887fb020654d95ff13632743cc3c35e
 
 Appendix B.  Assumed bit primitives
 

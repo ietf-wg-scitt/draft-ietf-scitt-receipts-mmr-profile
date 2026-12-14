@@ -17,17 +17,17 @@
 <!-- Generator version information:
   xml2rfc 3.35.0
     Python 3.14.10
-    ConfigArgParse 1.10.1
+    ConfigArgParse 1.10.2
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
-    lxml 6.1.1
+    lxml 6.2.1
     natsort 8.4.0
-    platformdirs 4.14.7
+    platformdirs 4.14.9
     pycountry 24.6.1
-    PyYAML 6.0.3
-    requests 2.33.1
-    wcwidth 0.9.4
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
 -->
 <link href="draft-ietf-scitt-receipts-mmr-profile.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1047,7 +1047,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Bryce &amp; Geater</td>
-<td class="center">Expires 5 June 2027</td>
+<td class="center">Expires 17 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1060,12 +1060,12 @@ svg {
 <dd class="internet-draft">draft-ietf-scitt-receipts-mmr-profile-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-02" class="published">2 December 2026</time>
+<time datetime="2026-12-14" class="published">14 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-05">5 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-17">17 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1102,7 +1102,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 5 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 17 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1399,7 +1399,7 @@ A tree of that height has <code>2^63 - 1</code> nodes.<a href="#section-2-3" cla
 </li>
       </ul>
 <p id="section-3-3">As <span><a href="https://rfc-editor.org/rfc/rfc9942#section-4.4.1" class="relref">Section 4.4.1</a> of [<a href="#RFC9942" class="cite xref">RFC9942</a>]</span> requires, each value in the "COSE Verifiable Data Structure Algorithms" registry that refers to this MMR identifies exactly one such <code>H</code>.
-This document registers one value:<a href="#section-3-3" class="pilcrow">¶</a></p>
+This document registers two values:<a href="#section-3-3" class="pilcrow">¶</a></p>
 <span id="name-verifiable-data-structure-a"></span><div id="verifiable-data-structure-values">
 <table class="left" id="table-1">
         <caption>
@@ -1425,15 +1425,26 @@ This document registers one value:<a href="#section-3-3" class="pilcrow">¶</a><
 </td>
             <td class="text-left" rowspan="1" colspan="1">32</td>
           </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">MMR_SHA384</td>
+            <td class="text-left" rowspan="1" colspan="1">TBD_3</td>
+            <td class="text-left" rowspan="1" colspan="1">SHA-384 <span>[<a href="#FIPS180-4" class="cite xref">FIPS180-4</a>]</span>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">-43 <span>[<a href="#RFC9054" class="cite xref">RFC9054</a>]</span>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">48</td>
+          </tr>
         </tbody>
       </table>
 </div>
-<p id="section-3-5">Other specifications <span class="bcp14">MAY</span> register further values for this MMR.
+<p id="section-3-5">The two values differ only in <code>H</code> and the node value size.
+A transparency service that needs a security strength above 128 bits, or whose policy does not permit SHA-256 (for instance conformance to CNSA 2.0) uses MMR_SHA384; see <a href="#hash-algorithm" class="auto internal xref">Section 12.4</a>.<a href="#section-3-5" class="pilcrow">¶</a></p>
+<p id="section-3-6">Other specifications <span class="bcp14">MAY</span> register further values for this MMR.
 Such a specification <span class="bcp14">MUST</span> name <code>H</code>, by its identifier in the "COSE Algorithms" registry (<span>[<a href="#RFC9054" class="cite xref">RFC9054</a>]</span>) where it has one, and the node value size, <span class="bcp14">MUST</span> state that <code>H</code> meets the requirements above, and <span class="bcp14">MUST</span> register the inclusion proof (-1) and consistency proof (-2) entries in the "COSE Verifiable Data Structure Proofs" registry for its value, as <span><a href="https://rfc-editor.org/rfc/rfc9942#section-8.2.1" class="relref">Section 8.2.1</a> of [<a href="#RFC9942" class="cite xref">RFC9942</a>]</span> requires.
-It meets the requirements of <span><a href="https://rfc-editor.org/rfc/rfc9942#section-4.4.1" class="relref">Section 4.4.1</a> of [<a href="#RFC9942" class="cite xref">RFC9942</a>]</span> by normative reference to this document: the proof encodings are those of <span><a href="#inclusion-proofs" class="internal xref">Inclusion Proofs</a> (<a href="#inclusion-proofs" class="auto internal xref">Section 5</a>)</span> and <span><a href="#consistency-proof" class="internal xref">Consistency Proof</a> (<a href="#consistency-proof" class="auto internal xref">Section 7</a>)</span>, and the algorithms of this document apply unchanged, with <code>H</code> and the node value size substituted.<a href="#section-3-5" class="pilcrow">¶</a></p>
-<p id="section-3-6">The <code>vds</code> value in the protected header of a receipt fixes <code>H</code> and the node value size.
+It meets the requirements of <span><a href="https://rfc-editor.org/rfc/rfc9942#section-4.4.1" class="relref">Section 4.4.1</a> of [<a href="#RFC9942" class="cite xref">RFC9942</a>]</span> by normative reference to this document: the proof encodings are those of <span><a href="#inclusion-proofs" class="internal xref">Inclusion Proofs</a> (<a href="#inclusion-proofs" class="auto internal xref">Section 5</a>)</span> and <span><a href="#consistency-proof" class="internal xref">Consistency Proof</a> (<a href="#consistency-proof" class="auto internal xref">Section 7</a>)</span>, and the algorithms of this document apply unchanged, with <code>H</code> and the node value size substituted.<a href="#section-3-6" class="pilcrow">¶</a></p>
+<p id="section-3-7">The <code>vds</code> value in the protected header of a receipt fixes <code>H</code> and the node value size.
 The hash algorithm of the tree is declared only by the <code>vds</code> value.
-A verifier <span class="bcp14">MUST</span> reject a receipt whose <code>vds</code> value it does not support.<a href="#section-3-6" class="pilcrow">¶</a></p>
+A verifier <span class="bcp14">MUST</span> reject a receipt whose <code>vds</code> value it does not support.<a href="#section-3-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="leaf-values">
@@ -1472,7 +1483,8 @@ A receipt of inclusion therefore binds the index of the node it proves whatever 
         </h3>
 <p id="section-4.1-1">For a Signed Statement registered by a Transparency Service (<span>[<a href="#RFC9943" class="cite xref">RFC9943</a>]</span>), the entry is the Signed Statement as registered, and <code>entry-digest</code> is the data-hash defined in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-scitt-receipts-ccf-profile-06#section-2.2" class="relref">Section 2.2</a> of [<a href="#I-D.ietf-scitt-receipts-ccf-profile" class="cite xref">I-D.ietf-scitt-receipts-ccf-profile</a>]</span>, computed with <code>H</code>: the digest of the COSE_Sign1 encoding with CBOR tag 18 retained (<span><a href="https://rfc-editor.org/rfc/rfc9943#section-6.1" class="relref">Section 6.1</a> of [<a href="#RFC9943" class="cite xref">RFC9943</a>]</span>) and an empty unprotected header map (<span><a href="https://rfc-editor.org/rfc/rfc9943#section-6.3" class="relref">Section 6.3</a> of [<a href="#RFC9943" class="cite xref">RFC9943</a>]</span>), other elements as submitted.
 A verifier holding a Transparent Statement recovers these bytes as that section describes.
-With the same <code>H</code> the two profiles compute the same digest for the same registered Signed Statement: for MMR_SHA256, <code>entry-digest</code> equals the CCF_LEDGER_SHA256 data-hash.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+With the same <code>H</code> the two profiles compute the same digest for the same registered Signed Statement: for MMR_SHA256, <code>entry-digest</code> equals the CCF_LEDGER_SHA256 data-hash.
+<span>[<a href="#I-D.ietf-scitt-receipts-ccf-profile" class="cite xref">I-D.ietf-scitt-receipts-ccf-profile</a>]</span> defines no SHA-384 value so for implementations using MMR_SHA384, <code>entry-digest</code> is SHA-384 of the same bytes.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
 <p id="section-4.1-2">Other applications of this profile define their entry as a byte string, and <code>entry-digest</code> is <code>H</code> of those bytes.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2452,8 +2464,11 @@ The rules for accepting such a receipt once a later state is held are given in <
         <h3 id="name-hash-algorithm">
 <a href="#section-12.4" class="section-number selfRef">12.4. </a><a href="#name-hash-algorithm" class="section-name selfRef">Hash algorithm</a>
         </h3>
-<p id="section-12.4-1">A log uses one hash algorithm for its lifetime, as in <span><a href="https://rfc-editor.org/rfc/rfc9162#section-9" class="relref">Section 9</a> of [<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>.
+<p id="section-12.4-1">A log uses one hash algorithm for its lifetime, as in <span><a href="https://rfc-editor.org/rfc/rfc9162#section-9" class="relref">Section 9</a> of [<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>. A log does not migrate from one to the other: if a hash algorithm change is needed then the Transparency Service must start a new log.
 Consistency verification carries origin peaks above the split and the right-peaks without rehashing them, so a verifier that does not compare the protected <code>vds</code> value with its trusted one can be left holding peaks computed with two hash algorithms.<a href="#section-12.4-1" class="pilcrow">¶</a></p>
+<p id="section-12.4-2">The <code>vds</code> value fixes only the hash algorithm of the tree.
+The signature algorithm of a receipt is the <code>alg</code> value of its protected header and is chosen independently, so a deployment that has requirements on both, for example a profile that requires SHA-384 or SHA-512 together with a specific signature algorithm, needs to meet them separately.
+The security strength of a receipt is no greater than the weaker of the two.<a href="#section-12.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2473,7 +2488,7 @@ Consistency verification carries origin peaks above the split and the right-peak
           <h4 id="name-cose-verifiable-data-struct">
 <a href="#section-13.1.1" class="section-number selfRef">13.1.1. </a><a href="#name-cose-verifiable-data-struct" class="section-name selfRef">COSE Verifiable Data Structure Algorithms</a>
           </h4>
-<p id="section-13.1.1-1">IANA is requested to add the following value to the "COSE Verifiable Data Structure Algorithms" registry established by <span>[<a href="#RFC9942" class="cite xref">RFC9942</a>]</span>.
+<p id="section-13.1.1-1">IANA is requested to add the following values to the "COSE Verifiable Data Structure Algorithms" registry established by <span>[<a href="#RFC9942" class="cite xref">RFC9942</a>]</span>.
 Values for other hash algorithms may be registered by other specifications, as described in <a href="#description-of-the-verifiable-data-structure" class="auto internal xref">Section 3</a>.<a href="#section-13.1.1-1" class="pilcrow">¶</a></p>
 <span id="name-additions-to-the-cose-verif"></span><div id="iana-vds-algorithms">
 <table class="left" id="table-2">
@@ -2498,6 +2513,13 @@ Values for other hash algorithms may be registered by other specifications, as d
                 <td class="text-left" rowspan="1" colspan="1">IETF</td>
                 <td class="text-left" rowspan="1" colspan="1">RFCthis</td>
               </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">MMR_SHA384</td>
+                <td class="text-left" rowspan="1" colspan="1">TBD_3</td>
+                <td class="text-left" rowspan="1" colspan="1">SHA-384 Merkle Mountain Range</td>
+                <td class="text-left" rowspan="1" colspan="1">IETF</td>
+                <td class="text-left" rowspan="1" colspan="1">RFCthis</td>
+              </tr>
             </tbody>
           </table>
 </div>
@@ -2509,7 +2531,7 @@ Values for other hash algorithms may be registered by other specifications, as d
 <a href="#section-13.1.2" class="section-number selfRef">13.1.2. </a><a href="#name-cose-verifiable-data-structu" class="section-name selfRef">COSE Verifiable Data Structure Proofs</a>
           </h4>
 <p id="section-13.1.2-1"><span><a href="https://rfc-editor.org/rfc/rfc9942#section-8.2.1" class="relref">Section 8.2.1</a> of [<a href="#RFC9942" class="cite xref">RFC9942</a>]</span> requires each entry in the "COSE Verifiable Data Structure Algorithms" registry to have corresponding entries in the "COSE Verifiable Data Structure Proofs" registry.
-IANA is requested to add the following entries for MMR_SHA256 to that registry:<a href="#section-13.1.2-1" class="pilcrow">¶</a></p>
+IANA is requested to add the following entries for MMR_SHA256 and MMR_SHA384 to that registry:<a href="#section-13.1.2-1" class="pilcrow">¶</a></p>
 <span id="name-additions-to-the-cose-verifi"></span><div id="iana-vds-proofs">
 <table class="left" id="table-3">
             <caption>
@@ -2540,6 +2562,26 @@ IANA is requested to add the following entries for MMR_SHA256 to that registry:<
               </tr>
               <tr>
                 <td class="text-left" rowspan="1" colspan="1">TBD_1</td>
+                <td class="text-left" rowspan="1" colspan="1">consistency proofs</td>
+                <td class="text-left" rowspan="1" colspan="1">-2</td>
+                <td class="text-left" rowspan="1" colspan="1">array (of bstr)</td>
+                <td class="text-left" rowspan="1" colspan="1">Proof of append-only property</td>
+                <td class="text-left" rowspan="1" colspan="1">IETF</td>
+                <td class="text-left" rowspan="1" colspan="1">
+                  <a href="#consistency-proof" class="auto internal xref">Section 7</a> of RFCthis</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">TBD_3</td>
+                <td class="text-left" rowspan="1" colspan="1">inclusion proofs</td>
+                <td class="text-left" rowspan="1" colspan="1">-1</td>
+                <td class="text-left" rowspan="1" colspan="1">array (of bstr)</td>
+                <td class="text-left" rowspan="1" colspan="1">Proof of inclusion under an accumulator peak</td>
+                <td class="text-left" rowspan="1" colspan="1">IETF</td>
+                <td class="text-left" rowspan="1" colspan="1">
+                  <a href="#inclusion-proofs" class="auto internal xref">Section 5</a> of RFCthis</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">TBD_3</td>
                 <td class="text-left" rowspan="1" colspan="1">consistency proofs</td>
                 <td class="text-left" rowspan="1" colspan="1">-2</td>
                 <td class="text-left" rowspan="1" colspan="1">array (of bstr)</td>
@@ -2722,6 +2764,47 @@ leaf value at i = 7:
   ce6e7a53b94b5a566fc8c006a352b8a3
   afa69b97d56fd25f4486bd99de18714b
 </pre><a href="#appendix-A-2" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A-3">The same inputs with MMR_SHA384, substituting SHA-384 for SHA-256 in <span><a href="#leafvalue" class="internal xref">leaf_value</a> (<a href="#leafvalue" class="auto internal xref">Section 4.3</a>)</span>:<a href="#appendix-A-3" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A-4">
+<pre>
+entry-digest, SHA-384 of the 9 ASCII bytes "content-1":
+  f35672bb8f74d595f4c101b9b38a7c9f
+  8454dce70a3049b5926854a0581a4c30
+  88a88658c95432edd194037965b8756a
+
+ts-leaf-data: empty
+H(ts-leaf-data):
+  38b060a751ac96384cd9327eb1b1e36a
+  21fdb71114be07434c0cc7bf63f6e1da
+  274edebfe76f65fbd51ad2f14898b95b
+
+leaf value at i = 0:
+  427b27006450efc64eb47ee7061021ac
+  2f105f8f868b620e80c5fa9523c4957b
+  f657d6c2d9a65e7697acd84e4e68fd7a
+
+leaf value at i = 7:
+  b0678de2162da48297ba56ec793b79a2
+  19eecaba0e4230446736ee52b6706bae
+  d9153c7caf590393b50017b51f182b74
+
+ts-leaf-data: 010102030405060708
+H(ts-leaf-data):
+  4ba12e7e35accd2891969b6c991f72a8
+  8b61d8ee20b4a818b8c30f0f03c60873
+  1c66fa789ed3f4cfd5b817c5bc5d9e19
+
+leaf value at i = 0:
+  600132b276993c73f688bf6638bcb652
+  29dfd36664b18842c818ee3ec16805e1
+  fbb98c3f1d26fa64f91ab4b1a4383804
+
+leaf value at i = 7:
+  433e3adae2822c425a209fa4dc5e0efd
+  f235abe5735638d9694a5a88bccbd7fa
+  4887fb020654d95ff13632743cc3c35e
+</pre><a href="#appendix-A-4" class="pilcrow">¶</a>
 </div>
 </section>
 </div>
