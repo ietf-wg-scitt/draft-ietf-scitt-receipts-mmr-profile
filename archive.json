@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-10T13:16:34.048721+00:00",
+  "timestamp": "2026-12-15T18:35:01.827104+00:00",
   "repo": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
   "labels": [
     {
@@ -3128,6 +3128,48 @@
       "mergeCommit": null,
       "comments": [],
       "reviews": []
+    },
+    {
+      "number": 90,
+      "id": "PR_kwDOO_kfWc8AAAABWvHPdA",
+      "title": "Add a CNSA 2.0 conformant hash algorithm",
+      "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/90",
+      "state": "MERGED",
+      "author": "JAG-UK",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Adds a second verifiable data structure value, MMR_SHA384 (TBD_3), alongside MMR_SHA256. \nNo algorithm, encoding or CDDL changes are needed: the document is already written against an abstract H and a node value size fixed by vds.\n\nHaving 2 algorithms should still serve interoperability well by giving a simple binary choice: alignment with the past (SHA256) or alignment to a post-quantum CNSA2.0-compliant future (SHA384). We shouldn't expect a huge proliferation of these.",
+      "createdAt": "2026-12-14T11:53:18Z",
+      "updatedAt": "2026-12-14T12:02:15Z",
+      "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "baseRefName": "main",
+      "baseRefOid": "9a59a3d59d6c0d794f4b077a64a6e2f703b8a626",
+      "headRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "headRefName": "feat/cnsa20",
+      "headRefOid": "1b45b50b72eaf4d8c6c8ff8d75f4c36abad25826",
+      "closedAt": "2026-12-14T12:02:15Z",
+      "mergedAt": "2026-12-14T12:02:15Z",
+      "mergedBy": "JAG-UK",
+      "mergeCommit": {
+        "oid": "4bfcd0134723404bf4ae7adc9caf32aa5610d492"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABeU1e-w",
+          "commit": {
+            "abbreviatedOid": "1b45b50"
+          },
+          "author": "robinbryce",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-14T11:58:43Z",
+          "updatedAt": "2026-12-14T11:58:43Z",
+          "comments": []
+        }
+      ]
     }
   ]
 }
