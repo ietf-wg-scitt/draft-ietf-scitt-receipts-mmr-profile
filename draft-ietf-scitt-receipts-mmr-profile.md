@@ -1147,7 +1147,7 @@ The information below was last updated on 29 November 2026.
 - URL: <https://sebbi.pro/scitt>
 - Maturity: live public transparency service
 - Coverage: SCRAPI registration and COSE Receipts for MMRs (this document), with test vectors at <https://sebbi.pro/scitt/vectors.json> (39 leaves, 139 inclusion cases, 13 consistency cases, 7 receipts)
-- Version compatibility: draft-ietf-scitt-receipts-mmr-profile-00; the leaf value change made after -00 is not yet implemented
+- Version compatibility: the leaf values of this document ([Leaf Values](#leaf-values), with empty ts-leaf-data), as checked against receipts served on 20 and 21 December 2026
 - Contact: Justin Dobson
 
 ## Forestrie
