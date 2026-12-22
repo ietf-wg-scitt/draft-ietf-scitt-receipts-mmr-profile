@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-15T18:35:01.827104+00:00",
+  "timestamp": "2026-12-22T05:44:35.564517+00:00",
   "repo": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
   "labels": [
     {
@@ -3115,7 +3115,7 @@
       "labels": [],
       "body": "After this change, CI checks 21 decoded receipts of consistency, 5 valid and 16 invalid, against \"Verifying the Receipt of consistency\". I proposed them on the list in [Independent adversarial vectors for the MMR receipt profile](https://mailarchive.ietf.org/arch/msg/scitt/IpbFZM2kNAig0JZ-IE3kFF2AOgY/). Each invalid case changes one thing in a valid case and quotes the sentence it tests, and tools/README.md describes them. A new workflow runs `gen_cases.py --check`, then probityai/agent-evidence-vectors pinned to v0.40.0, which compares each verdict with tools/companion/expected-verdicts and scores verifiers that accept or reject everything. On a clean checkout all 21 match, and check_python_blocks.py still passes.\n\nreject-proof-size-relabelled is `confusable_sizes[0]` as a receipt: only step 3 rejects it, and with the protected tree-size-2 also set to 10 it verifies, as \"Declared tree sizes\" says. The encoding rules now cover only the header map and its labels ([#88](https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/88)), so accept-tree-size-2-long-encoding expects accept; if values were meant to stay constrained, it flips to reject. vds is still TBD_1, so the cases use -65934 and test only equality.\n",
       "createdAt": "2026-12-04T19:28:54Z",
-      "updatedAt": "2026-12-08T17:04:37Z",
+      "updatedAt": "2026-12-21T11:45:47Z",
       "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
       "baseRefName": "main",
       "baseRefOid": "9a59a3d59d6c0d794f4b077a64a6e2f703b8a626",
@@ -3126,7 +3126,15 @@
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
-      "comments": [],
+      "comments": [
+        {
+          "author": "chopmob-cloud",
+          "authorAssociation": "NONE",
+          "body": "Independent cross-check on the 21 cases with AlgoVoi Bubble's MMR consistency verifier.\n\nI adapted each case into a COSE receipt, signed the accumulator the signature must cover, and ran it. First pass: 14 of 21 agreed. One valid case, accept-from-empty-tree, was rejected because the verifier required a non-empty trusted tree. Six reject cases were accepted, all on the protected header encoding rules: crit with an unknown label, duplicate label, long label encoding, unsorted labels, indefinite map, and trailing bytes.\n\nAfter adding the empty trusted tree and the step 1 decoding rules, all 21 agree. The suite caught seven discrepancies in a second implementation, so it earns its place; no change to the PR is requested. The Bubble change passes its clean-room gate on VM2 (pytest 1420 passed, 12 skipped, 150 subtests passed; gate exit 0; wheel sha256 be995e721b1b67b4a1cf2c937e91ef6f3aa1ce2a0be6852fc5ba95fbafd93f6c), and the two new tests fail on the previous verifier. I can share the adapter if useful.\n\nAI-assisted drafting: this comment was drafted with an AI assistant; the figures come from the run logs.\n",
+          "createdAt": "2026-12-21T11:45:47Z",
+          "updatedAt": "2026-12-21T11:45:47Z"
+        }
+      ],
       "reviews": []
     },
     {
@@ -3170,6 +3178,32 @@
           "comments": []
         }
       ]
+    },
+    {
+      "number": 91,
+      "id": "PR_kwDOO_kfWc8AAAABYxD7dQ",
+      "title": "Implementation status: sebbi.pro uses the current leaf values",
+      "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile/pull/91",
+      "state": "OPEN",
+      "author": "CryptoGeekPT",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "The sebbi.pro entry says the leaf value change made after -00 is not yet implemented. The receipts the service serves now use it.\n\nI checked two receipts for one entry (MMR index 11473): the one served on 21 December 2026 and the one inside the service's anchored receipt of 20 December. With the leaf computed as in Leaf Values, 0x00 || pos || H(ts-leaf-data) || entry-digest with empty ts-leaf-data, both reach a peak whose signature verifies with the published key. The anchored receipt itself names draft-ietf-scitt-receipts-mmr-profile-01. Run and inputs: https://github.com/CryptoGeekPT/independent-runs/tree/main/runs/2026-12-21-as-of-t-sebbi-entry-0e84311f-corrected\n\nI have not changed the \"last updated\" date above the entries, since I did not recheck the Forestrie entry. Justin may want to adjust the wording.",
+      "createdAt": "2026-12-21T17:13:08Z",
+      "updatedAt": "2026-12-21T17:13:08Z",
+      "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
+      "baseRefName": "main",
+      "baseRefOid": "4bfcd0134723404bf4ae7adc9caf32aa5610d492",
+      "headRepository": "CryptoGeekPT/draft-ietf-scitt-receipts-mmr-profile",
+      "headRefName": "patch-1",
+      "headRefOid": "e20afc97f50927a68fc6a041a9c4ff001ddb593d",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
     }
   ]
 }
