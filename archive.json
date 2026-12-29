@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-24T05:04:07.990145+00:00",
+  "timestamp": "2026-12-29T06:06:01.058623+00:00",
   "repo": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
   "labels": [
     {
@@ -3191,7 +3191,7 @@
       "labels": [],
       "body": "The sebbi.pro entry says the leaf value change made after -00 is not yet implemented. The receipts the service serves now use it.\n\nI checked two receipts for one entry (MMR index 11473): the one served on 21 December 2026 and the one inside the service's anchored receipt of 20 December. With the leaf computed as in Leaf Values, 0x00 || pos || H(ts-leaf-data) || entry-digest with empty ts-leaf-data, both reach a peak whose signature verifies with the published key. The anchored receipt itself names draft-ietf-scitt-receipts-mmr-profile-01. Run and inputs: https://github.com/CryptoGeekPT/independent-runs/tree/main/runs/2026-12-21-as-of-t-sebbi-entry-0e84311f-corrected\n\nI have not changed the \"last updated\" date above the entries, since I did not recheck the Forestrie entry. Justin may want to adjust the wording.",
       "createdAt": "2026-12-21T17:13:08Z",
-      "updatedAt": "2026-12-21T17:13:08Z",
+      "updatedAt": "2026-12-28T17:58:16Z",
       "baseRepository": "ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-profile",
       "baseRefName": "main",
       "baseRefOid": "4bfcd0134723404bf4ae7adc9caf32aa5610d492",
@@ -3203,7 +3203,21 @@
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOO_kfWc8AAAABhXoj4A",
+          "commit": {
+            "abbreviatedOid": "e20afc9"
+          },
+          "author": "robinbryce",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-28T17:58:15Z",
+          "updatedAt": "2026-12-28T17:58:15Z",
+          "comments": []
+        }
+      ]
     }
   ]
 }
