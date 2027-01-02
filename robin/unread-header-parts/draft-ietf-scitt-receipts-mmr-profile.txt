@@ -5,7 +5,7 @@
 SCITT                                                           R. Bryce
 Internet-Draft                                                          
 Intended status: Standards Track                               J. Geater
-Expires: 1 June 2027                                    28 November 2026
+Expires: 6 July 2027                                      2 January 2027
 
 
                          COSE Receipts for MMRs
@@ -14,7 +14,7 @@ Expires: 1 June 2027                                    28 November 2026
 Abstract
 
    This document defines a new verifiable data structure type for COSE
-   Receipts [RFC9942] specifically for use with ledgers based on post-
+   Receipts (RFC 9942) specifically for use with ledgers based on post-
    order traversal binary Merkle trees and which are designed for high
    throughput, ease of replication and compatibility with commodity
    cloud storage.
@@ -37,11 +37,11 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 1 June 2027.
+   This Internet-Draft will expire on 6 July 2027.
 
 Copyright Notice
 
-   Copyright (c) 2026 IETF Trust and the persons identified as the
+   Copyright (c) 2027 IETF Trust and the persons identified as the
    document authors.  All rights reserved.
 
    This document is subject to BCP 78 and the IETF Trust's Legal
@@ -83,9 +83,9 @@ Table of Contents
      10.4.  mmr_size_for_leaf_count
    11. Privacy Considerations
    12. Security Considerations
-     12.1.  Tree size of a receipt of inclusion
-     12.2.  Leaf value separation
-     12.3.  Declared tree sizes
+     12.1.  Leaf value separation
+     12.2.  Declared tree sizes
+     12.3.  Protected headers read in part
      12.4.  The empty tree as trusted state
      12.5.  Hash algorithm
    13. IANA Considerations
@@ -104,8 +104,11 @@ Table of Contents
      B.3.  bit_length
      B.4.  all_ones
      B.5.  ones_count
-     B.6.  trailing_zeros
-   Appendix C.  Acknowledgments
+   Appendix C.  Implementation Status
+     C.1.  sebbi.pro
+     C.2.  Forestrie
+     C.3.  Test vectors
+   Appendix D.  Acknowledgments
    Authors' Addresses
 
 1.  Introduction
@@ -196,8 +199,8 @@ Table of Contents
 
    As Section 4.4.1 of [RFC9942] requires, each value in the "COSE
    Verifiable Data Structure Algorithms" registry that refers to this
-   MMR identifies exactly one such H.  This document registers one
-   value:
+   MMR identifies exactly one such H.  This document registers two
+   values:
 
    +============+=======+================+===========+==============+
    | Name       | Value | Hash algorithm | COSE      | Node value   |
@@ -206,8 +209,16 @@ Table of Contents
    | MMR_SHA256 | TBD_1 | SHA-256        | -16       | 32           |
    |            |       | [FIPS180-4]    | [RFC9054] |              |
    +------------+-------+----------------+-----------+--------------+
+   | MMR_SHA384 | TBD_3 | SHA-384        | -43       | 48           |
+   |            |       | [FIPS180-4]    | [RFC9054] |              |
+   +------------+-------+----------------+-----------+--------------+
 
              Table 1: Verifiable Data Structure Algorithms
+
+   The two values differ only in H and the node value size.  A
+   transparency service that needs a security strength above 128 bits,
+   or whose policy does not permit SHA-256 (for instance conformance to
+   CNSA 2.0) uses MMR_SHA384; see Section 12.5.
 
    Other specifications MAY register further values for this MMR.  Such
    a specification MUST name H, by its identifier in the "COSE
@@ -267,7 +278,9 @@ Table of Contents
    Transparent Statement recovers these bytes as that section describes.
    With the same H the two profiles compute the same digest for the same
    registered Signed Statement: for MMR_SHA256, entry-digest equals the
-   CCF_LEDGER_SHA256 data-hash.
+   CCF_LEDGER_SHA256 data-hash.  [I-D.ietf-scitt-receipts-ccf-profile]
+   defines no SHA-384 value so for implementations using MMR_SHA384,
+   entry-digest is SHA-384 of the same bytes.
 
    Other applications of this profile define their entry as a byte
    string, and entry-digest is H of those bytes.
@@ -357,11 +370,6 @@ Table of Contents
    value of a leaf depends on ts-leaf-data, so a proof for an interior
    node does not carry it.
 
-   Note that the inclusion path for the index leads to a single
-   permanent node in the tree.  This node will initially be a peak in
-   the accumulator, as the tree grows it will eventually be "buried" by
-   a new peak.
-
 5.1.  inclusion_proof_path
 
    inclusion_proof_path(i, c) is used to produce the verification paths
@@ -381,6 +389,8 @@ Table of Contents
    And the constraints:
 
    *  i <= c
+
+   *  MMR(c+1) is complete, that is, index_height(c+1) is 0.
 
    We define inclusion_proof_path as
 
@@ -426,7 +436,8 @@ Table of Contents
 
 6.  COSE Receipt of Inclusion
 
-   The cbor representation of an inclusion proof is:
+   The cbor representation of the protected header of a receipt of
+   inclusion is:
 
    protected-header-map = {
      &(alg: 1) => int
@@ -468,6 +479,12 @@ Table of Contents
    accumulator; replacing the inclusion proof of such a receipt gives a
    receipt of inclusion for any node under the peak.
 
+   In every receipt of inclusion, whether the transparency service or
+   another party assembles it, the inclusion-proofs MUST be in
+   increasing order of the position of the node each proves.  The order
+   is an encoding and interoperability requirement, not a condition for
+   verifying any single inclusion proof.
+
    The payload MUST be detached.  Detaching the payload forces verifiers
    to recompute the root from the inclusion proof, this protects against
    implementation errors where the signature is verified but the payload
@@ -492,21 +509,25 @@ Table of Contents
    as Section 4.1 describes. entry-digest MUST NOT be taken from the
    receipt.  This defines how the inclusion proofs of this profile are
    consumed (Section 4.4.1 of [RFC9942]).  The verifier does not need to
-   check that the index is that of a leaf; see Section 12.2.
+   check that the index is that of a leaf; see Section 12.1.
 
    Perform the following, in order.  Verification fails if any step
    fails.
 
-   1.  Decode the protected header.  It MUST be deterministically
-       encoded as required in COSE Receipt of Consistency (Section 8);
-       the vds value MUST be one the verifier supports, see Description
-       of the Verifiable Data Structure (Section 3).  Labels the
-       verifier does not recognise are skipped.
+   1.  Decode the protected header.  It MUST be encoded as required in
+       COSE Receipt of Consistency (Section 8); the vds value MUST be
+       one the verifier supports, see Description of the Verifiable Data
+       Structure (Section 3).  Labels the verifier does not recognise
+       are skipped.
 
-   2.  Apply included_root (Section 6.2) to the index, the value and the
+   2.  index_height (Section 10.1) of the index plus the length of the
+       inclusion-path MUST NOT exceed 62, the greatest height of a peak
+       (Section 2).
+
+   3.  Apply included_root (Section 6.2) to the index, the value and the
        inclusion-path.  The result is the peak the path implies.
 
-   3.  Set the COSE Sign1 payload to the bytes of that peak and verify
+   4.  Set the COSE Sign1 payload to the bytes of that peak and verify
        the signature of the COSE Sign1.
 
    It is recommended that implementations return a single boolean result
@@ -518,6 +539,14 @@ Table of Contents
    of that accumulator, which ties the node to that tree size.  When it
    does so, the protected vds value MUST equal the vds value of the
    trusted accumulator.
+
+   A receipt of inclusion stays valid as the tree grows, and the check
+   above can be made against any trusted accumulator that commits to its
+   peak.  To make it against a later accumulator, a verifier first
+   verifies the receipt, then extends its path for the accumulator check
+   using a consistency proof from an accumulator containing the
+   receipt's peak, or data from any log replica, including its own,
+   without contacting the log.
 
 6.2.  included_root
 
@@ -684,21 +713,31 @@ Table of Contents
    receipt of consistency under this profile that omits the protected
    tree-size-2 MUST be rejected.
 
-   The protected header MUST be encoded as deterministic CBOR
-   ([RFC8949], Section 4.2.1): definite lengths only, arguments in
-   shortest form, and keys sorted in the bytewise lexicographic order of
-   their encodings.  The protected header map MUST occupy the whole of
-   the protected header byte string.  A verifier MUST reject a receipt
-   whose protected header is not so encoded, contains duplicate labels,
-   or contains bytes beyond the protected header map.  A verifier MUST
-   ignore protected header labels it does not recognise, whatever the
-   type of their values, unless the label is listed in the crit header
-   parameter ([RFC9052], Section 3.1). tree-size-2 need not be listed in
+   The head of the protected header map and its labels MUST be encoded
+   as Section 9 of [RFC9052] requires of the structures it covers: with
+   definite lengths, and with each argument of the minimum possible
+   length.  The labels MUST also be sorted in the bytewise lexicographic
+   order of their encodings (Section 4.2.1 of [RFC8949]).  The protected
+   header map MUST occupy the whole of the protected header byte string.
+   These requirements apply to the map and its labels only: the value of
+   a label need only be well-formed CBOR.  A verifier MUST reject a
+   receipt whose protected header is not so encoded, contains duplicate
+   labels, or contains bytes beyond the protected header map.  A
+   verifier MUST ignore protected header labels it does not recognise,
+   whatever the type of their values, unless the label is listed in the
+   crit header parameter (Section 3.1 of [RFC9052]).  A verifier reads
+   the value of a label it recognises by value, whatever its encoding,
+   and steps over the value of a label it does not recognise, neither
+   checking nor relying on anything in it.  A verifier need not detect
+   an encoding error, including a duplicate label, in a part of the
+   protected header it does not read, provided that it obtains the same
+   alg, vds and tree-size-2 as a verifier that reads every label, from
+   every header that verifier accepts. tree-size-2 need not be listed in
    crit; a receipt that omits it is rejected regardless.  These
-   requirements give the protected header a single encoding, so that a
-   verifier can meet the duplicate-label prohibition of [RFC9052],
-   Section 9, by checking that labels strictly increase, without a
-   general CBOR decoder.
+   requirements give the labels of the protected header a single order
+   and encoding, so that a verifier can meet the duplicate-label
+   prohibition of Section 9 of [RFC9052] in one pass, comparing each
+   label only with the one before it.
 
    The unprotected header for a consistency proof signature is:
 
@@ -738,19 +777,19 @@ Table of Contents
    trusted size, including a receipt that starts from the empty tree
    once a later state is held.  A verifier MAY nevertheless choose to
    accept such a receipt, for example after a ledger has re-issued
-   receipts under new credentials following a key compromise ([RFC9943],
-   Section 9.4.2), but it MUST do so as a new verification from a
-   trusted state at the size the receipt declares, discarding the state
-   it previously held, and MUST NOT treat the receipt as a continuation
-   of that state.
+   receipts under new credentials following a key compromise
+   (Section 9.4.2 of [RFC9943]), but it MUST do so as a new verification
+   from a trusted state at the size the receipt declares, discarding the
+   state it previously held, and MUST NOT treat the receipt as a
+   continuation of that state.
 
    Perform the following, in order.  Verification fails if any step
    fails.
 
-   1.  Decode the protected header.  It MUST be deterministically
-       encoded as required in COSE Receipt of Consistency (Section 8);
-       tree-size-2 MUST be present and MUST be an unsigned integer.
-       Labels the verifier does not recognise are skipped.
+   1.  Decode the protected header.  It MUST be encoded as required in
+       COSE Receipt of Consistency (Section 8); tree-size-2 MUST be
+       present and MUST be an unsigned integer.  Labels the verifier
+       does not recognise are skipped.
 
    2.  The protected vds value MUST equal the trusted vds value.
 
@@ -1153,15 +1192,7 @@ Table of Contents
 
    The security considerations of [RFC9942] apply.
 
-12.1.  Tree size of a receipt of inclusion
-
-   A receipt of inclusion carries no tree size: it verifies in every
-   later tree size, and alone does not tie the proven node to the
-   history a verifier has established by receipts of consistency.  A
-   verifier that needs that tie checks the peak against a trusted
-   accumulator, as Section 6.1 describes.
-
-12.2.  Leaf value separation
+12.1.  Leaf value separation
 
    Leaf values are separated from interior values by the length of their
    pre-images, not by a prefix as in [RFC9162].  A leaf pre-image is 2N
@@ -1181,7 +1212,7 @@ Table of Contents
    size that does not include the leaf does not commit it, so trees that
    differ only in later leaves are both consistent with it.
 
-12.3.  Declared tree sizes
+12.2.  Declared tree sizes
 
    The shape of a consistency proof does not fix tree-size-2 when there
    are right-peaks: a right-peak carries no height, so the same
@@ -1191,6 +1222,18 @@ Table of Contents
    the protected tree-size-2, lets the presenter choose the size it
    records, and the ledger's next receipt then fails against that state
    although the ledger has behaved correctly.
+
+12.3.  Protected headers read in part
+
+   COSE Receipt of Consistency (Section 8) lets a verifier leave part of
+   a protected header unread, for example by reading vds and tree-size-2
+   from its end.  Such a verifier can accept a malformed header that
+   another verifier rejects, including one that has no tree-size-2 and
+   whose last value ends in the same bytes as an encoded vds and tree-
+   size-2.  Only the holder of the signing key can sign such a header.
+   A transparency service MUST NOT sign, with a key it uses for
+   receipts, a protected header whose last value ends in bytes chosen by
+   another party.
 
 12.4.  The empty tree as trusted state
 
@@ -1205,10 +1248,20 @@ Table of Contents
 12.5.  Hash algorithm
 
    A log uses one hash algorithm for its lifetime, as in Section 9 of
-   [RFC9162].  Consistency verification carries origin peaks above the
+   [RFC9162].  A log does not migrate from one to the other: if a hash
+   algorithm change is needed then the Transparency Service must start a
+   new log.  Consistency verification carries origin peaks above the
    split and the right-peaks without rehashing them, so a verifier that
    does not compare the protected vds value with its trusted one can be
    left holding peaks computed with two hash algorithms.
+
+   The vds value fixes only the hash algorithm of the tree.  The
+   signature algorithm of a receipt is the alg value of its protected
+   header and is chosen independently, so a deployment that has
+   requirements on both, for example a profile that requires SHA-384 or
+   SHA-512 together with a specific signature algorithm, needs to meet
+   them separately.  The security strength of a receipt is no greater
+   than the weaker of the two.
 
 13.  IANA Considerations
 
@@ -1216,7 +1269,7 @@ Table of Contents
 
 13.1.1.  COSE Verifiable Data Structure Algorithms
 
-   IANA is requested to add the following value to the "COSE Verifiable
+   IANA is requested to add the following values to the "COSE Verifiable
    Data Structure Algorithms" registry established by [RFC9942].  Values
    for other hash algorithms may be registered by other specifications,
    as described in Section 3.
@@ -1228,6 +1281,9 @@ Table of Contents
    | MMR_SHA256 | TBD_1 | SHA-256 Merkle | IETF       | RFCthis   |
    |            |       | Mountain Range |            |           |
    +------------+-------+----------------+------------+-----------+
+   | MMR_SHA384 | TBD_3 | SHA-384 Merkle | IETF       | RFCthis   |
+   |            |       | Mountain Range |            |           |
+   +------------+-------+----------------+------------+-----------+
 
        Table 2: Additions to the COSE Verifiable Data Structure
                          Algorithms registry
@@ -1237,8 +1293,8 @@ Table of Contents
    Section 8.2.1 of [RFC9942] requires each entry in the "COSE
    Verifiable Data Structure Algorithms" registry to have corresponding
    entries in the "COSE Verifiable Data Structure Proofs" registry.
-   IANA is requested to add the following entries for MMR_SHA256 to that
-   registry:
+   IANA is requested to add the following entries for MMR_SHA256 and
+   MMR_SHA384 to that registry:
 
    +==========+===========+=====+=====+===========+==========+=========+
    |Verifiable|Name       |Label|CBOR |Description|Change    |Reference|
@@ -1252,6 +1308,16 @@ Table of Contents
    |          |           |     |     |peak       |          |         |
    +----------+-----------+-----+-----+-----------+----------+---------+
    |TBD_1     |consistency|-2   |array|Proof of   |IETF      |Section 7|
+   |          |proofs     |     |(of  |append-only|          |of       |
+   |          |           |     |bstr)|property   |          |RFCthis  |
+   +----------+-----------+-----+-----+-----------+----------+---------+
+   |TBD_3     |inclusion  |-1   |array|Proof of   |IETF      |Section 5|
+   |          |proofs     |     |(of  |inclusion  |          |of       |
+   |          |           |     |bstr)|under an   |          |RFCthis  |
+   |          |           |     |     |accumulator|          |         |
+   |          |           |     |     |peak       |          |         |
+   +----------+-----------+-----+-----+-----------+----------+---------+
+   |TBD_3     |consistency|-2   |array|Proof of   |IETF      |Section 7|
    |          |proofs     |     |(of  |append-only|          |of       |
    |          |           |     |bstr)|property   |          |RFCthis  |
    +----------+-----------+-----+-----+-----------+----------+---------+
@@ -1298,9 +1364,9 @@ Table of Contents
               Birkholz, H., Delignat-Lavaud, A., Fournet, C., and A.
               Chamayou, "CCF Profile for COSE Receipts", Work in
               Progress, Internet-Draft, draft-ietf-scitt-receipts-ccf-
-              profile-06, 22 October 2026,
+              profile-08, 17 December 2026,
               <https://datatracker.ietf.org/doc/html/draft-ietf-scitt-
-              receipts-ccf-profile-06>.
+              receipts-ccf-profile-08>.
 
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
               Requirement Levels", BCP 14, RFC 2119,
@@ -1361,6 +1427,11 @@ Table of Contents
               Accumulators for Distributed PKI", 2015,
               <https://eprint.iacr.org/2015/718.pdf>.
 
+   [RFC7942]  Sheffer, Y. and A. Farrel, "Improving Awareness of Running
+              Code: The Implementation Status Section", BCP 205,
+              RFC 7942, DOI 10.17487/RFC7942, July 2016,
+              <https://www.rfc-editor.org/rfc/rfc7942>.
+
    [RFC9054]  Schaad, J., "CBOR Object Signing and Encryption (COSE):
               Hash Algorithms", RFC 9054, DOI 10.17487/RFC9054, August
               2022, <https://www.rfc-editor.org/rfc/rfc9054>.
@@ -1404,6 +1475,46 @@ Appendix A.  Leaf value examples
      ce6e7a53b94b5a566fc8c006a352b8a3
      afa69b97d56fd25f4486bd99de18714b
 
+   The same inputs with MMR_SHA384, substituting SHA-384 for SHA-256 in
+   leaf_value (Section 4.3):
+
+   entry-digest, SHA-384 of the 9 ASCII bytes "content-1":
+     f35672bb8f74d595f4c101b9b38a7c9f
+     8454dce70a3049b5926854a0581a4c30
+     88a88658c95432edd194037965b8756a
+
+   ts-leaf-data: empty
+   H(ts-leaf-data):
+     38b060a751ac96384cd9327eb1b1e36a
+     21fdb71114be07434c0cc7bf63f6e1da
+     274edebfe76f65fbd51ad2f14898b95b
+
+   leaf value at i = 0:
+     427b27006450efc64eb47ee7061021ac
+     2f105f8f868b620e80c5fa9523c4957b
+     f657d6c2d9a65e7697acd84e4e68fd7a
+
+   leaf value at i = 7:
+     b0678de2162da48297ba56ec793b79a2
+     19eecaba0e4230446736ee52b6706bae
+     d9153c7caf590393b50017b51f182b74
+
+   ts-leaf-data: 010102030405060708
+   H(ts-leaf-data):
+     4ba12e7e35accd2891969b6c991f72a8
+     8b61d8ee20b4a818b8c30f0f03c60873
+     1c66fa789ed3f4cfd5b817c5bc5d9e19
+
+   leaf value at i = 0:
+     600132b276993c73f688bf6638bcb652
+     29dfd36664b18842c818ee3ec16805e1
+     fbb98c3f1d26fa64f91ab4b1a4383804
+
+   leaf value at i = 7:
+     433e3adae2822c425a209fa4dc5e0efd
+     f235abe5735638d9694a5a88bccbd7fa
+     4887fb020654d95ff13632743cc3c35e
+
 Appendix B.  Assumed bit primitives
 
 B.1.  log2floor
@@ -1446,11 +1557,85 @@ B.5.  ones_count
 
    Count of set bits.  For example ones_count(b101) is 2
 
-B.6.  trailing_zeros
+     def ones_count(pos) -> int:
+       return bin(pos).count("1")
 
-     (v & -v).bit_length() - 1
+Appendix C.  Implementation Status
 
-Appendix C.  Acknowledgments
+   *Note to the RFC Editor:* please remove this section, and the
+   reference to [RFC7942], before publication.
+
+   This section records the status of known implementations of the
+   protocol defined by this specification at the time of posting of this
+   Internet-Draft, and is based on a proposal described in [RFC7942].
+   The description of implementations in this section is intended to
+   assist the IETF in its decision processes in progressing drafts to
+   RFCs.  Please note that the listing of any individual implementation
+   here does not imply endorsement by the IETF.  Furthermore, no effort
+   has been spent to verify the information presented here that was
+   supplied by IETF contributors.  This is not intended as, and must not
+   be construed to be, a catalog of available implementations or their
+   features.  Readers are advised to note that other implementations may
+   exist.
+
+   According to [RFC7942], "this will allow reviewers and working groups
+   to assign due consideration to documents that have the benefit of
+   running code, which may serve as evidence of valuable experimentation
+   and feedback that have made the implemented protocols more mature.
+   It is up to the individual working groups to use this information as
+   they see fit".
+
+   The information below was last updated on 29 November 2026.
+
+C.1.  sebbi.pro
+
+   *  Organization: Monop Content (https://sebbi.pro
+      (https://sebbi.pro))
+
+   *  URL: https://sebbi.pro/scitt (https://sebbi.pro/scitt)
+
+   *  Maturity: live public transparency service
+
+   *  Coverage: SCRAPI registration and COSE Receipts for MMRs (this
+      document), with test vectors at https://sebbi.pro/scitt/
+      vectors.json (https://sebbi.pro/scitt/vectors.json) (39 leaves,
+      139 inclusion cases, 13 consistency cases, 7 receipts)
+
+   *  Version compatibility: draft-ietf-scitt-receipts-mmr-profile-00;
+      the leaf value change made after -00 is not yet implemented
+
+   *  Contact: Justin Dobson
+
+C.2.  Forestrie
+
+   *  Organization: Forestrie (https://github.com/forestrie
+      (https://github.com/forestrie))
+
+   *  Maturity: prototype
+
+   *  Coverage: the MMR proof algorithms, receipts of consistency, and
+      receipts of inclusion assembled from per-peak receipts signed with
+      each receipt of consistency
+
+   *  Version compatibility: draft-ietf-scitt-receipts-mmr-profile-00,
+      except that inclusion proofs are encoded as a CBOR map; the leaf
+      values and the path length bound added since -00 are not yet
+      implemented
+
+   *  Contact: Robin Bryce
+
+C.3.  Test vectors
+
+   The working group repository runs the python blocks of this document
+   as written, in CI, with tools/check_python_blocks.py.  It compares
+   their results with an independently built MMR, and checks the known-
+   answer values in tools/known-answers.json (https://github.com/ietf-
+   wg-scitt/draft-ietf-scitt-receipts-mmr-profile/tree/main/tools
+   (https://github.com/ietf-wg-scitt/draft-ietf-scitt-receipts-mmr-
+   profile/tree/main/tools)).  Bassem Kudsi contributed the script and
+   the values.
+
+Appendix D.  Acknowledgments
 
 Authors' Addresses
 
