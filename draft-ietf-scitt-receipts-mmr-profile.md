@@ -537,6 +537,7 @@ These requirements apply to the map and its labels only: the value of a label ne
 A verifier MUST reject a receipt whose protected header is not so encoded, contains duplicate labels, or contains bytes beyond the protected header map.
 A verifier MUST ignore protected header labels it does not recognise, whatever the type of their values, unless the label is listed in the crit header parameter ({{Section 3.1 of RFC9052}}).
 A verifier reads the value of a label it recognises by value, whatever its encoding, and steps over the value of a label it does not recognise, neither checking nor relying on anything in it.
+A verifier need not detect an encoding error, including a duplicate label, in a part of the protected header it does not read, provided that it obtains the same alg, vds and tree-size-2 as a verifier that reads every label, from every header that verifier accepts.
 tree-size-2 need not be listed in crit; a receipt that omits it is rejected regardless.
 These requirements give the labels of the protected header a single order and encoding, so that a verifier can meet the duplicate-label prohibition of {{Section 9 of RFC9052}} in one pass, comparing each label only with the one before it.
 
@@ -932,6 +933,13 @@ A receipt of consistency exposes that only to a verifier whose trusted tree size
 
 The shape of a consistency proof does not fix tree-size-2 when there are right-peaks: a right-peak carries no height, so the same consistency paths and right-peaks complete the accumulator of every tree size that adds the same number of peaks.
 A verifier that takes tree-size-2 from the unprotected proof, or omits the comparison with the protected tree-size-2, lets the presenter choose the size it records, and the ledger's next receipt then fails against that state although the ledger has behaved correctly.
+
+## Protected headers read in part
+
+[COSE Receipt of Consistency](#cose-receipt-of-consistency) lets a verifier leave part of a protected header unread, for example by reading vds and tree-size-2 from its end.
+Such a verifier can accept a malformed header that another verifier rejects, including one that has no tree-size-2 and whose last value ends in the same bytes as an encoded vds and tree-size-2.
+Only the holder of the signing key can sign such a header.
+A transparency service MUST NOT sign, with a key it uses for receipts, a protected header whose last value ends in bytes chosen by another party.
 
 ## The empty tree as trusted state
 
